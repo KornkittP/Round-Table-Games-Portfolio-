@@ -95,6 +95,13 @@ export const preorders = pgTable(
 ).enableRLS()
 
 export const preorderInsertSchema = createInsertSchema(preorders)
+// Only the server database role accesses receipts. No public RLS policies.
+export const paymentProofs = pgTable("preorder_payment_proofs", {
+  preorderId: uuid("preorder_id").primaryKey().references(() => preorders.id, { onDelete: "cascade" }),
+  mimeType: varchar("mime_type").notNull(),
+  data: text("data").notNull()
+}).enableRLS()
+
 export const preorderSelectSchema = createSelectSchema(preorders)
 
 export type Preorder = typeof preorders.$inferSelect

@@ -126,6 +126,25 @@ describe("pre-orders", () => {
 })
 
 describe("admin routes", () => {
+  it("accepts a receipt for review and restricts downloads to the studio admin", async () => {
+    const path = "/preorders/with-receipt"
+    const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kAVkAAAAASUVORK5CYII="
+    const submit = (body: unknown) => call(path, { method: "POST", token: "token-a", body })
+    expect((await submit(order)).status).toBe(422)
+    expect((await submit({ ...order, paymentProof: { mimeType: "image/jpeg", data } })).status).toBe(422)
+    const res = await submit({ ...order, paymentProof: { mimeType: "image/png", data } })
+    expect(res.status).toBe(200)
+    const created = await res.json() as { id: string; status: string }
+    expect(created.status).toBe("NEW")
+    expect(created).not.toHaveProperty("paymentProof")
+    const download = "/preorders/" + created.id + "/payment-proof"
+    expect((await call(download)).status).toBe(401)
+    expect((await call(download, { token: "token-b" })).status).toBe(403)
+    const receipt = await call(download, { token: "token-admin" })
+    expect(receipt.status).toBe(200)
+    expect(receipt.headers.get("cache-control")).toContain("no-store")
+    expect(Buffer.from(await receipt.arrayBuffer()).toString("base64")).toBe(data)
+  })
   it("forbid customers and allow admins", async () => {
     expect((await call("/preorders", { token: "token-a" })).status).toBe(403)
     const list: any = await (await call("/preorders", { token: "token-admin" })).json()

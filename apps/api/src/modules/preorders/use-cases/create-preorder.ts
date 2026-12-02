@@ -1,4 +1,4 @@
-import { and, count, db, eq, ne, preorders } from "@repo/database"
+import { and, count, db, eq, ne, paymentProofs, preorders } from "@repo/database"
 import { status } from "elysia"
 import type { AuthUser } from "../../auth/models.js"
 import { FindGame, IsPreorderOpen } from "../../games/use-cases.js"
@@ -6,7 +6,7 @@ import { MAX_ACTIVE_PREORDERS_PER_GAME, PREORDER_COLUMNS } from "../constants.js
 import type { PreorderCreateModel } from "../models.js"
 
 export abstract class CreatePreorder {
-  static async execute(user: AuthUser, body: PreorderCreateModel.Body, now = new Date()) {
+  static async execute(user: AuthUser, body: PreorderCreateModel.Body & { paymentProof?: PreorderCreateModel.PaymentProof }, now = new Date()) {
     return await db.transaction(async (tx) => {
       // Lock the game row so two requests for the same game cannot both pass the limit check.
       const game = await FindGame.bySlug(body.gameSlug, { lock: true, tx })
@@ -41,6 +41,9 @@ export abstract class CreatePreorder {
           notes: body.notes || null
         })
         .returning(PREORDER_COLUMNS)
+      if (body.paymentProof) {
+        await tx.insert(paymentProofs).values({ preorderId: created.id, ...body.paymentProof })
+      }
       return created
     })
   }

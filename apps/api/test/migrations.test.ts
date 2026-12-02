@@ -21,13 +21,14 @@ describe("migrations", () => {
     expect(journal.entries.map((e: any) => `${e.tag}.sql`)).toEqual(files)
   })
 
-  it("create the three tables with Row Level Security on", async () => {
+  it("enable Row Level Security on order details and payment proofs", async () => {
     const { rows } = await q(
       `select relname, relrowsecurity from pg_class
-       where relname in ('games','users','preorders') order by 1`
+       where relname in ('games','users','preorders','preorder_payment_proofs') order by 1`
     )
     expect(rows).toEqual([
       { relname: "games", relrowsecurity: true },
+      { relname: "preorder_payment_proofs", relrowsecurity: true },
       { relname: "preorders", relrowsecurity: true },
       { relname: "users", relrowsecurity: true }
     ])

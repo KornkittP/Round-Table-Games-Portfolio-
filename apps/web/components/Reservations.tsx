@@ -172,7 +172,19 @@ export function Reservations({
         setError("")
         const f = new FormData(e.currentTarget)
         try {
-          const r = await fetch(api + "/preorders", {
+          const receipt = f.get("paymentProof")
+          if (!(receipt instanceof File) || !receipt.size || receipt.size > 2 * 1024 * 1024 ||
+              !["image/jpeg", "image/png"].includes(receipt.type)) {
+            setError(t.receiptHint)
+            return
+          }
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(String(reader.result))
+            reader.onerror = () => reject(reader.error)
+            reader.readAsDataURL(receipt)
+          })
+          const r = await fetch(api + "/preorders/with-receipt", {
             method: "POST",
             headers: {
               Authorization: "Bearer " + session.access_token,
@@ -184,7 +196,8 @@ export function Reservations({
               phone: f.get("phone"),
               address: f.get("address"),
               quantity: Number(f.get("quantity")),
-              notes: f.get("notes")
+              notes: f.get("notes"),
+              paymentProof: { mimeType: receipt.type, data: dataUrl.split(",")[1] }
             })
           })
           if (!r.ok) {
@@ -195,7 +208,7 @@ export function Reservations({
                   ? t.limit
                   : r.status === 400 || r.status === 409 || r.status === 403
                     ? t.conflict
-                    : r.status === 422
+                    : r.status === 413 ? t.receiptHint : r.status === 422
                       ? t.failed
                       : t.unavailable
             )
@@ -264,6 +277,11 @@ export function Reservations({
         {t.notes}
         <textarea name="notes" maxLength={500} />
       </label>
+      <label>
+        {t.receipt}
+        <input type="file" name="paymentProof" accept="image/jpeg,image/png" required aria-describedby="receipt-help" />
+      </label>
+      <small id="receipt-help">{t.receiptHint}</small>
       <label className="check">
         <input type="checkbox" required />
         {t.consent}
