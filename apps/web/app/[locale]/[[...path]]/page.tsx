@@ -9,6 +9,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Database, PanelsTopLeft, Workflow, Printer } from "lucide-react"
+import { TangmoDemo } from "@/components/TangmoDemo"
 import { CityLineSolo } from "@/components/CityLineSolo"
 import { GameResources } from "@/components/GameResources"
 import { materials } from "@/lib/game-materials"
@@ -210,6 +211,7 @@ export default async function Page({ params }: Props) {
           </div>
         </div>
         {g.slug === "city-line" && <CityLineSolo lang={lang} />}
+        {g.slug === "tangmo-tangmo-tangmo" && <TangmoDemo lang={lang} />}
         <GameResources slug={g.slug} lang={lang} printAndPlay={g.status === "print_and_play"} externalPack={!!safeLink(g.pnpUrl)} />
         <script
           type="application/ld+json"

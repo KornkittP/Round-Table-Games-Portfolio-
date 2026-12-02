@@ -702,3 +702,17 @@ footer { background: var(--grain), #e9e2ef; }
 .platformHeading img { flex: none; }
 .shopListings { margin-block: 1.5rem; }
 .shopListings p, .shopListings .actions { margin-top: .65rem; }
+.melon { background-color: #fff6e6; }
+.melon .btn { margin-block: .4rem; }
+.melon-scans, .melon-table { display: grid; gap: 1.3rem; margin-block: 1rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.melon-scans { max-width: 34rem; }
+.melon-grid { display: grid; grid-template-columns: repeat(4,1fr); max-width: 23rem; background: #de6663; border: .55rem solid #55754a; border-radius: 1rem; overflow: hidden; }
+.melon-grid span { position: relative; aspect-ratio: 1; border: 1px solid #fff7; display: grid; place-items: center; }
+.melon-grid .selected { background: #ffc4a7; box-shadow: inset 0 0 0 2px #753641; }
+.melon-grid small { position: absolute; top: .1em; left: .25em; font-size: .72em; color: #34252a; }
+.melon-grid i { background: #3c2831; width: 17%; height: 34%; border-radius: 85% 12% 62% 54%; transform: rotate(18deg); }
+.melon label { display: block; margin: .7rem 0; }
+.melon select { font: inherit; padding: .3rem; max-width: 100%; }
+.melon-log { margin-block: 1rem; }
+.melon-log ol { max-height: 15rem; overflow: auto; }
+@media (max-width: 650px) { .melon-table { grid-template-columns: 1fr; } }
