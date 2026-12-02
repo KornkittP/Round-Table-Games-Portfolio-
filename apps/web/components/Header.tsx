@@ -25,6 +25,7 @@ export function Header({ lang }: { lang: Locale }) {
   const links = [
     ["", t.home],
     ["/games", t.games],
+    ["/playground", t.playground],
     ["/translations", t.translations],
     ["/print-and-play", t.pnp],
     ["/about", t.about],

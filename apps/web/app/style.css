@@ -716,3 +716,4 @@ footer { background: var(--grain), #e9e2ef; }
 .melon-log { margin-block: 1rem; }
 .melon-log ol { max-height: 15rem; overflow: auto; }
 @media (max-width: 650px) { .melon-table { grid-template-columns: 1fr; } }
+.revealed-scan { margin: 0; min-width: 0; }

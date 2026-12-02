@@ -9,8 +9,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Database, PanelsTopLeft, Workflow, Printer } from "lucide-react"
-import { TangmoDemo } from "@/components/TangmoDemo"
-import { CityLineSolo } from "@/components/CityLineSolo"
 import { GameResources } from "@/components/GameResources"
 import { materials } from "@/lib/game-materials"
 import { Home } from "@/components/Home"
@@ -210,8 +208,12 @@ export default async function Page({ params }: Props) {
             </div>
           </div>
         </div>
-        {g.slug === "city-line" && <CityLineSolo lang={lang} />}
-        {g.slug === "tangmo-tangmo-tangmo" && <TangmoDemo lang={lang} />}
+        {(g.slug === "city-line" || g.slug === "tangmo-tangmo-tangmo") && (
+          <Link className="btn primary" id={g.slug === "city-line" ? "solo" : "demo"}
+            href={base + "/playground#" + g.slug}>
+            {thai ? "ลองเล่นในสนามทดลองเล่น" : "Play in the Playground"}
+          </Link>
+        )}
         <GameResources slug={g.slug} lang={lang} printAndPlay={g.status === "print_and_play"} externalPack={!!safeLink(g.pnpUrl)} />
         <script
           type="application/ld+json"

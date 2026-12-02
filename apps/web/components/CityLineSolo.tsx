@@ -69,7 +69,7 @@ export function CityLineSolo({ lang }: { lang: Locale }) {
     setRotated(false)
   }
 
-  return <section className="solo-game" id="solo" aria-labelledby="solo-heading">
+  return <section className="solo-game" id="city-line" aria-labelledby="solo-heading">
     <h2 id="solo-heading">{th ? "เล่น City Line" : "Play City Line"}</h2>
     <div className="solo-controls" role="group" aria-label={th ? "โหมดเกม" : "Game mode"}>
       {[false,true].map(mode => <button key={String(mode)} className="btn" aria-pressed={duel === mode}

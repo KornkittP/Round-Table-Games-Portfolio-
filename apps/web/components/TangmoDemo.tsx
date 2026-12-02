@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import {useEffect,useState} from "react"
 import {areas,ask,botMove,canGuess,count,deal,guess,handMask,mask,reveal,winners,type Round,type questions} from "@/lib/tangmo/engine"
@@ -46,7 +46,7 @@ export function TangmoDemo({lang}:{lang:Locale}){
   const done=r?.phase==="finished", setup=r?.phase==="setup"
   const choosing=r?.turn===0 && r.phase==="turn"
   const won=r&&done?winners(r):[]
-  return <section id="demo" className="solo-game melon" aria-labelledby="melon-title">
+  return <section id="tangmo-tangmo-tangmo" className="solo-game melon" aria-labelledby="melon-title">
     <h2 id="melon-title">{th?"ลองเล่น แตงโม แตงโม แตงโม":"Play Tangmo Tangmo Tangmo"}</h2>
     <p>{th?"เล่นกับบอตสองคน ถามเพื่อหาจำนวนช่องที่มีเมล็ดจากสแกนของทั้งสองฝ่าย ช่องที่ซ้อนกันนับครั้งเดียว":"Play a two-player round against the bot. Use clues to count the squares containing seeds across both hands. Overlapping seeds count once."}</p>
     {!r && <button className="btn primary" onClick={restart}>{th?"เริ่มเดโม":"Start demo"}</button>}
@@ -88,6 +88,20 @@ export function TangmoDemo({lang}:{lang:Locale}){
           </>}
         </div>
       </div>}
+      {done && <section aria-labelledby="scan-reveal-title">
+        <h3 id="scan-reveal-title">{th ? "เฉลยการ์ดสแกนทั้งสี่ใบ" : "All four scans"}</h3>
+        {r.hands.map((hand, seat) => <div key={seat}>
+          <h4>{seat === 0 ? (th ? "การ์ดของคุณ" : "Your scans") : (th ? "การ์ดของบอต" : "Bot’s scans")}</h4>
+          <div className="melon-scans">{hand.map(scan => {
+            const bits = mask(scan)
+            return <figure key={scan.id} className="revealed-scan">
+              <Grid bits={bits}/>
+              <figcaption>{th ? "การ์ด" : "Card"} {scan.id + 1} · {scan.rotation * 90}°
+                <br/>{cells.filter(i => bits & (1 << i)).map(coordinate).join(", ")}</figcaption>
+            </figure>
+          })}</div>
+        </div>)}
+      </section>}
       {r.log.length>0 && <details open className="melon-log"><summary>{th?"บันทึกคำตอบ":"Clue notebook"} ({r.log.length})</summary><ol>
         {r.log.map((c,i)=><li key={i}>{c.player===0?(th?"คุณถาม":"You asked"):(th?"บอตถาม":"Bot asked")} · {title(r.slots[c.slot],th)} · {region(c.area)} → <strong>{reply(r.slots[c.slot],c.answer,th)}</strong></li>)}
       </ol></details>}
