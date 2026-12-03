@@ -1,0 +1,23 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --target
+      - ${_SERVICE}
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=${_API_URL}
+      - --build-arg
+      - NEXT_PUBLIC_SUPABASE_URL=${_SUPABASE_URL}
+      - --build-arg
+      - NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${_PUBLISHABLE_KEY}
+      - -t
+      - ${_REGION}-docker.pkg.dev/$PROJECT_ID/portfolio/${_SERVICE}:$BUILD_ID
+      - .
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/portfolio/${_SERVICE}:$BUILD_ID
+substitutions:
+  _SERVICE: web
+  _REGION: asia-southeast1
+  _API_URL: ''
+  _SUPABASE_URL: ''
+  _PUBLISHABLE_KEY: ''
