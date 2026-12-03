@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
 import { createClient, type Session } from "@supabase/supabase-js"
 import { messages, type Locale } from "@/lib/locale"
+import { shippingStarts, tangmoShipping } from "@/lib/tangmo-price"
 import type { PreorderModel } from "../../api/src/modules/preorders/models/preorder"
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -38,6 +39,20 @@ export function Reservations({
     [retry, setRetry] = useState(0)
   const sending = useRef(false)
   const [quantity, setQuantity] = useState("1")
+  const [shipping, setShipping] = useState(() => tangmoShipping(Date.now()))
+  useEffect(() => {
+    if (!tibm) return
+    let timer: ReturnType<typeof setTimeout>
+    function updateShipping() {
+      const now = Date.now()
+      setShipping(tangmoShipping(now))
+      clearTimeout(timer)
+      if (now < shippingStarts) timer = setTimeout(updateShipping, Math.min(shippingStarts - now, 86400000))
+    }
+    updateShipping()
+    window.addEventListener("focus", updateShipping)
+    return () => { clearTimeout(timer); window.removeEventListener("focus", updateShipping) }
+  }, [tibm])
   useEffect(() => {
     const sub = auth()?.auth.onAuthStateChange((_event, s) => {
       setSession(s)
@@ -286,8 +301,8 @@ export function Reservations({
         />
       </label>
       {tibm && priceThb != null && Number(quantity) >= 1 && Number(quantity) <= Math.min(10, remainingCopies ?? 10) &&
-        <p aria-live="polite">{lang === "th" ? "ยอดชำระภายในงาน" : "Total if paid by the end of TIBM"} ฿{(Number(quantity) * priceThb).toLocaleString(lang)}
-          <br />{lang === "th" ? "ยอดรวมค่าจัดส่งหลังจบงาน" : "Total with shipping after TIBM"} ฿{(Number(quantity) * priceThb + 30).toLocaleString(lang)}</p>}
+        <p aria-live="polite">{lang === "th" ? "ค่าจัดส่งหากชำระวันนี้" : "Shipping if paid today"} ฿{shipping}
+          <br />{lang === "th" ? "ยอดรวมหากชำระวันนี้" : "Total if paid today"} ฿{(Number(quantity) * priceThb + shipping).toLocaleString(lang)}</p>}
       <label>
         {t.notes}
         <textarea name="notes" maxLength={500} />

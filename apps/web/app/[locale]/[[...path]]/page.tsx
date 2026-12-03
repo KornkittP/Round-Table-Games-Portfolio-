@@ -94,11 +94,11 @@ export default async function Page({ params }: Props) {
               <small className="label">{t.order}</small>
               <h1>{g.title}</h1>
               <p>{edition.players} {thai ? "คน" : "players"} · {edition.minutes} {thai ? "นาที" : "min"} · {thai ? "อายุ" : "Ages"} {edition.age}</p>
-              <p>{thai ? "พบกับ แตงโม แตงโม แตงโม ที่งาน Thailand Indy Board Game Market (TIBM) เดือนธันวาคม 2569 ณ บิ๊กซี ราชดำริ ตรงข้ามเซ็นทรัลเวิลด์" : "Tangmo Tangmo Tangmo will be available at Thailand Indy Board Game Market (TIBM) in December 2026 at Big C Ratchadamri, opposite CentralWorld."}</p>
+              <p>{thai ? "พบกันที่ตลาดนัดบอร์ดเกมอินดี้ (TIBM) ชั้น 6 บิ๊กซี ราชดำริ ตรงข้ามเซ็นทรัลเวิลด์ วันที่ 12 ธ.ค. 2569 เวลา 10.00–21.00 น. และวันที่ 13 ธ.ค. เวลา 10.00–20.00 น." : "Find us at Thailand Indy Board Game Market (TIBM), floor 6 of Big C Ratchadamri, opposite CentralWorld. Saturday, December 12, 2026, 10 am–9 pm and Sunday, December 13, 10 am–8 pm (Bangkok time)."}</p>
               {g.priceThb !== null && <p>{t.price} · {new Intl.NumberFormat(lang, { style: "currency", currency: "THB" }).format(g.priceThb)}</p>}
               {g.preorderCloses && <p>{t.ends} · {new Intl.DateTimeFormat(lang, { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Bangkok" }).format(new Date(g.preorderCloses))} ({thai ? "เวลาไทย" : "Bangkok time"})</p>}
               {g.remainingCopies !== undefined && <p><strong>{thai ? `เหลือให้จอง ${g.remainingCopies} กล่อง` : `${g.remainingCopies} copies available to reserve`}</strong></p>}
-              <p>{thai ? "ชำระที่งาน TIBM หรือชำระผ่านเว็บไซต์ภายในวันสุดท้ายของงาน จัดส่งฟรี หลังจบงานคิดค่าจัดส่ง 30 บาทต่อคำสั่งซื้อ ไม่ว่าจะสั่งกี่กล่อง" : "Shipping is free when you pay at TIBM or through the website by the end of the event. After TIBM, shipping is ฿30 per order, regardless of how many copies you buy."}</p>
+              <p>{thai ? "ชำระที่งาน TIBM หรือชำระผ่านเว็บไซต์ภายในวันที่ 13 ธ.ค. 2569 ตามเวลาไทย จัดส่งฟรี ตั้งแต่วันที่ 14 ธ.ค. คิดค่าจัดส่ง 30 บาทต่อคำสั่งซื้อ ไม่ว่าจะสั่งกี่กล่อง" : "Shipping is free for payments made at TIBM or online through December 13, Bangkok time. From December 14, shipping is ฿30 per order, regardless of how many copies you buy."}</p>
               {open && g.remainingCopies !== 0 ? <>
                 <p>{thai ? "แจ้งจำนวนกล่องที่ต้องการจองและเบอร์ติดต่อ ส่งคำขอจองได้โดยไม่ต้องโอนเงินล่วงหน้า" : "Request the number of copies you’d like and leave a contact number. No advance payment is required."}</p>
                 <Reservations lang={lang} slug={g.slug} tibm remainingCopies={g.remainingCopies} priceThb={g.priceThb} />
