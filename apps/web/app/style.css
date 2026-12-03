@@ -417,6 +417,16 @@ h2 i {
   display: flex;
   align-items: flex-start;
 }
+.orderChoices { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: 0; padding: .6rem 0; border: 0; min-width: 0; }
+.orderChoices legend { font-weight: 700; }
+.form .orderChoices label { display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; }
+.form .orderChoices input { width: auto; accent-color: var(--red); }
+.quantityLine { gap: .3rem; }
+.quantityLine label { position: relative; }
+.quantityLine input { position: absolute; opacity: 0; }
+.quantityLine span { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); border-radius: .4rem; }
+.quantityLine input:checked + span { background: var(--ink); color: var(--paper); }
+.quantityLine input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
 .check input {
   width: auto;
   margin-top: 0.4rem;

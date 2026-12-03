@@ -39,6 +39,31 @@ export function Reservations({
     [retry, setRetry] = useState(0)
   const sending = useRef(false)
   const [quantity, setQuantity] = useState("1")
+  const [method, setMethod] = useState<"" | "pickup" | "delivery">("")
+  const [pickupDate, setPickupDate] = useState("")
+  const [name, setName] = useState("")
+  const [phone, setPhone] = useState("")
+  const [address, setAddress] = useState("")
+  const [consent, setConsent] = useState(false)
+  useEffect(() => {
+    setName("")
+    setPhone("")
+    setAddress("")
+    setMethod("")
+    setPickupDate("")
+    setQuantity("1")
+    setConsent(false)
+    setDone("")
+  }, [session?.user.id, slug])
+  const maxCopies = Math.min(10, remainingCopies ?? 10)
+  const complete = Boolean(name.trim()) && /^[0-9+\-\s()]{8,20}$/.test(phone.trim()) &&
+    Number(quantity) >= 1 && Number(quantity) <= maxCopies &&
+    ((method === "delivery" && address.trim().length >= 5) ||
+     (method === "pickup" && ["2026-12-12", "2026-12-13"].includes(pickupDate)))
+  const thai = lang === "th"
+  const deliveryLabel = thai ? "จัดส่ง" : "Delivery"
+  const pickupLabel = thai ? "รับที่งาน TIBM" : "Pick up at TIBM"
+  const pickupLabelFor = (day: string) => new Intl.DateTimeFormat(lang, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(day + "T12:00:00Z"))
   const [shipping, setShipping] = useState(() => tangmoShipping(Date.now()))
   useEffect(() => {
     if (!tibm) return
@@ -148,6 +173,8 @@ export function Reservations({
           orders.map((o) => (
             <article className="order" key={o.id}>
               <strong>{titles[o.gameSlug] ?? o.gameSlug}</strong>
+              {o.fulfillment && <p>{o.fulfillment === "delivery" ? deliveryLabel : pickupLabel}
+                {o.pickupDate && " · " + pickupLabelFor(o.pickupDate)}</p>}
               <p>
                 {t.quantity} · {o.quantity}　
                 {
@@ -179,6 +206,7 @@ export function Reservations({
     return (
       <div className="panel" role="status">
         <h2>{tibm ? t.requestReceived : t.confirmed}</h2>
+        {tibm && <p>{method === "pickup" ? pickupLabel + " · " + pickupLabelFor(pickupDate) : deliveryLabel} · {t.quantity} {quantity}</p>}
         <p>{done}</p>
         <Link href={"/" + lang + "/account"}>{t.orders}</Link>
       </div>
@@ -186,9 +214,10 @@ export function Reservations({
   return (
     <form
       className="panel form"
+      onChange={(e) => { if (tibm && e.target.getAttribute("name") !== "consent") setConsent(false) }}
       onSubmit={async (e) => {
         e.preventDefault()
-        if (sending.current) return
+        if (sending.current || (tibm && (!complete || !consent))) return
         sending.current = true
         setBusy(true)
         setError("")
@@ -220,7 +249,9 @@ export function Reservations({
               gameSlug: slug,
               name: f.get("name"),
               phone: f.get("phone"),
-              address: tibm ? undefined : f.get("address"),
+              address: !tibm || method === "delivery" ? f.get("address") : undefined,
+              fulfillment: tibm ? method : undefined,
+              pickupDate: tibm && method === "pickup" ? pickupDate : undefined,
               quantity: Number(f.get("quantity")),
               notes: f.get("notes"),
               paymentProof
@@ -265,7 +296,7 @@ export function Reservations({
       </div>
       <label>
         {t.name}
-        <input name="name" autoComplete="name" maxLength={120} required />
+        <input name="name" autoComplete="name" maxLength={120} value={name} onChange={(e) => setName(e.target.value)} required />
       </label>
       <label>
         {t.phone}
@@ -273,22 +304,40 @@ export function Reservations({
           name="phone"
           type="tel"
           autoComplete="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
           minLength={8}
           maxLength={20}
           required
         />
       </label>
-      {!tibm && <label>
+      {tibm && <fieldset className="orderChoices">
+        <legend>{thai ? "วิธีรับเกม" : "How would you like to receive your game?"}</legend>
+        <label><input type="radio" name="fulfillment" required value="delivery" checked={method === "delivery"} onChange={() => setMethod("delivery")} />{deliveryLabel}</label>
+        <label><input type="radio" name="fulfillment" required value="pickup" checked={method === "pickup"} onChange={() => setMethod("pickup")} />{pickupLabel}</label>
+      </fieldset>}
+      {tibm && method === "pickup" && <fieldset className="orderChoices">
+        <legend>{thai ? "วันที่ต้องการรับเกม" : "Preferred pickup day"}</legend>
+        {["2026-12-12", "2026-12-13"].map(day => <label key={day}><input type="radio" name="pickupDate" value={day} required checked={pickupDate === day} onChange={() => setPickupDate(day)} />{pickupLabelFor(day)}</label>)}
+      </fieldset>}
+      {(!tibm || method === "delivery") && <label>
         {t.address}
         <textarea
           name="address"
           autoComplete="street-address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
           minLength={5}
           maxLength={500}
           required
         />
       </label>}
-      <label>
+      {tibm ? <fieldset className="orderChoices quantityLine">
+        <legend>{t.quantity}</legend>
+        {Array.from({ length: maxCopies }, (_, index) => String(index + 1)).map(n => (
+          <label key={n}><input type="radio" name="quantity" value={n} checked={quantity === n} onChange={() => setQuantity(n)} /><span>{n}</span></label>
+        ))}
+      </fieldset> : <label>
         {t.quantity}
         <input
           name="quantity"
@@ -299,10 +348,10 @@ export function Reservations({
           onChange={(event) => setQuantity(event.target.value)}
           required
         />
-      </label>
+      </label>}
       {tibm && priceThb != null && Number(quantity) >= 1 && Number(quantity) <= Math.min(10, remainingCopies ?? 10) &&
-        <p aria-live="polite">{lang === "th" ? "ค่าจัดส่งหากชำระวันนี้" : "Shipping if paid today"} ฿{shipping}
-          <br />{lang === "th" ? "ยอดรวมหากชำระวันนี้" : "Total if paid today"} ฿{(Number(quantity) * priceThb + shipping).toLocaleString(lang)}</p>}
+        method && <p aria-live="polite">{lang === "th" ? "ค่าจัดส่งหากชำระวันนี้" : "Shipping if paid today"} ฿{method === "pickup" ? 0 : shipping}
+          <br />{lang === "th" ? "ยอดรวมหากชำระวันนี้" : "Total if paid today"} ฿{(Number(quantity) * priceThb + (method === "pickup" ? 0 : shipping)).toLocaleString(lang)}</p>}
       <label>
         {t.notes}
         <textarea name="notes" maxLength={500} />
@@ -313,10 +362,11 @@ export function Reservations({
       </label>
       <small id="receipt-help">{t.receiptHint}</small></>}
       <label className="check">
-        <input type="checkbox" required />
+        <input type="checkbox" name="consent" required checked={consent} disabled={tibm && !complete} onChange={e => setConsent(e.target.checked)} />
         {tibm ? t.reservationConsent : t.consent}
       </label>
-      <button className="btn primary" disabled={busy}>
+      {tibm && !complete && <small>{thai ? "กรอกข้อมูลและเลือกวิธีรับเกมให้ครบก่อนยืนยัน" : "Complete your contact and delivery or pickup details to confirm."}</small>}
+      <button className="btn primary" disabled={busy || (tibm && (!complete || !consent))}>
         {busy ? t.loading : t.submit}
       </button>
       {error && <p role="alert">{error}</p>}

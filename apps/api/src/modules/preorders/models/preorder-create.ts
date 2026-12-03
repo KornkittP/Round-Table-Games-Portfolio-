@@ -16,9 +16,13 @@ export namespace PreorderCreateModel {
   })
 
   export type Body = z.infer<typeof bodySchema>
-  export const tibmReservationSchema = bodySchema.omit({ address: true }).extend({
+  const tibmBase = bodySchema.omit({ address: true }).extend({
     gameSlug: z.literal("tangmo-tangmo-tangmo")
   })
+  export const tibmReservationSchema = z.discriminatedUnion("fulfillment", [
+    tibmBase.extend({ fulfillment: z.literal("delivery"), address: bodySchema.shape.address }),
+    tibmBase.extend({ fulfillment: z.literal("pickup"), pickupDate: z.enum(["2026-12-12", "2026-12-13"]) })
+  ])
   const maxBytes = 2 * 1024 * 1024
   export const proofSchema = z.object({
     mimeType: z.enum(["image/png", "image/jpeg"]),

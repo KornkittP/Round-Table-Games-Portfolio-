@@ -6,7 +6,7 @@ import { MAX_ACTIVE_PREORDERS_PER_GAME, PREORDER_COLUMNS } from "../constants.js
 import type { PreorderCreateModel } from "../models.js"
 
 export abstract class CreatePreorder {
-  static async execute(user: AuthUser, body: PreorderCreateModel.Body & { paymentProof?: PreorderCreateModel.PaymentProof }, now = new Date()) {
+  static async execute(user: AuthUser, body: PreorderCreateModel.Body & { paymentProof?: PreorderCreateModel.PaymentProof; fulfillment?: "delivery" | "pickup"; pickupDate?: string }, now = new Date()) {
     return await db.transaction(async (tx) => {
       // Lock the game row so two requests for the same game cannot both pass the limit check.
       const game = await FindGame.bySlug(body.gameSlug, { lock: true, tx })
@@ -42,6 +42,8 @@ export abstract class CreatePreorder {
           name: body.name,
           phone: body.phone,
           address: body.address,
+          fulfillment: body.fulfillment,
+          pickupDate: body.pickupDate,
           quantity: body.quantity,
           notes: body.notes || null
         })

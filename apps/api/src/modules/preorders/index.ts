@@ -24,7 +24,7 @@ export const preordersModule = new Elysia({ prefix: "/preorders" })
       tags: ["Preorder"]
     }
   })
-  .post("/tibm", ({ user, body }) => CreatePreorder.execute(user, { ...body, address: "" }), {
+  .post("/tibm", ({ user, body }) => CreatePreorder.execute(user, { ...body, address: body.fulfillment === "delivery" ? body.address : "" }), {
     body: PreorderCreateModel.tibmReservationSchema,
     beforeHandle: createChecks,
     response: { 200: PreorderModel.responseSchema },

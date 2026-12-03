@@ -47,6 +47,8 @@ export const preorders = pgTable(
     name: varchar("name").notNull(),
     phone: varchar("phone").notNull(),
     address: text("address").notNull(),
+    fulfillment: varchar("fulfillment", { enum: ["delivery", "pickup"] }),
+    pickupDate: varchar("pickup_date"),
     quantity: integer("quantity").notNull(),
     notes: text("notes"),
     status: preorderStatus("status").default(PreorderStatusValues.NEW).notNull(),

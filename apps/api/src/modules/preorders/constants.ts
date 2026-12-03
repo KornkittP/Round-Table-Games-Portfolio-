@@ -9,6 +9,8 @@ export const PREORDER_COLUMNS = {
   name: preorders.name,
   phone: preorders.phone,
   address: preorders.address,
+  fulfillment: preorders.fulfillment,
+  pickupDate: preorders.pickupDate,
   quantity: preorders.quantity,
   notes: preorders.notes,
   status: preorders.status,

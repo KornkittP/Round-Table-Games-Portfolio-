@@ -13,6 +13,19 @@ const valid = {
 const parse = (over: Record<string, unknown> = {}) =>
   PreorderCreateModel.bodySchema.safeParse({ ...valid, ...over })
 
+it("requires the selected fulfillment details for Tangmo", () => {
+  const base = { ...valid, gameSlug: "tangmo-tangmo-tangmo" }
+  const parse = (extra: object) => PreorderCreateModel.tibmReservationSchema.safeParse({ ...base, ...extra })
+  expect(parse({}).success).toBe(false)
+  expect(parse({ fulfillment: "delivery", address: " " }).success).toBe(false)
+  expect(parse({ fulfillment: "delivery" }).success).toBe(true)
+  expect(parse({ fulfillment: "pickup" }).success).toBe(false)
+  expect(parse({ fulfillment: "pickup", pickupDate: "2026-12-14" }).success).toBe(false)
+  for (const pickupDate of ["2026-12-12", "2026-12-13"]) {
+    expect(parse({ fulfillment: "pickup", pickupDate }).success).toBe(true)
+  }
+})
+
 describe("PreorderCreateModel.bodySchema", () => {
   it("accepts a valid body and trims strings", () => {
     const r = parse()

@@ -10,6 +10,8 @@ export namespace PreorderModel {
     name: true,
     phone: true,
     address: true,
+    fulfillment: true,
+    pickupDate: true,
     quantity: true,
     notes: true,
     status: true,
