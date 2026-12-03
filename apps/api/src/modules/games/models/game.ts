@@ -17,6 +17,7 @@ export namespace GameModel {
     description: z.string(),
     year: z.number().nullable(),
     priceThb: z.number().nullable(),
+    remainingCopies: z.number().int().nonnegative().optional(),
     preorderOpen: z.boolean(),
     preorderCloses: z.string().nullable(),
     coverImage: z.string().nullable(),

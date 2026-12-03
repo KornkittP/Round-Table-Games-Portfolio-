@@ -17,11 +17,15 @@ export function Reservations({
   lang,
   slug,
   tibm = false,
+  remainingCopies,
+  priceThb,
   titles = {}
 }: {
   lang: Locale
   slug?: string
   tibm?: boolean
+  remainingCopies?: number
+  priceThb?: number | null
   titles?: Record<string, string>
 }) {
   const t = messages[lang],
@@ -33,6 +37,7 @@ export function Reservations({
     [done, setDone] = useState(""),
     [retry, setRetry] = useState(0)
   const sending = useRef(false)
+  const [quantity, setQuantity] = useState("1")
   useEffect(() => {
     const sub = auth()?.auth.onAuthStateChange((_event, s) => {
       setSession(s)
@@ -274,11 +279,15 @@ export function Reservations({
           name="quantity"
           type="number"
           min={1}
-          max={10}
-          defaultValue={1}
+          max={Math.min(10, remainingCopies ?? 10)}
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
           required
         />
       </label>
+      {tibm && priceThb != null && Number(quantity) >= 1 && Number(quantity) <= Math.min(10, remainingCopies ?? 10) &&
+        <p aria-live="polite">{lang === "th" ? "ยอดชำระภายในงาน" : "Total if paid by the end of TIBM"} ฿{(Number(quantity) * priceThb).toLocaleString(lang)}
+          <br />{lang === "th" ? "ยอดรวมค่าจัดส่งหลังจบงาน" : "Total with shipping after TIBM"} ฿{(Number(quantity) * priceThb + 30).toLocaleString(lang)}</p>}
       <label>
         {t.notes}
         <textarea name="notes" maxLength={500} />

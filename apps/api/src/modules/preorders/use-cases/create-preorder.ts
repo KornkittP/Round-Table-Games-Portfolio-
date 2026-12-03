@@ -1,4 +1,4 @@
-import { and, count, db, eq, ne, paymentProofs, preorders } from "@repo/database"
+import { and, count, db, eq, games, ne, paymentProofs, preorders, sql } from "@repo/database"
 import { status } from "elysia"
 import type { AuthUser } from "../../auth/models.js"
 import { FindGame, IsPreorderOpen } from "../../games/use-cases.js"
@@ -15,6 +15,11 @@ export abstract class CreatePreorder {
         throw status(400, "Pre-orders for this game are not open")
       }
 
+      if (game.slug === "tangmo-tangmo-tangmo") {
+        const [stock] = await tx.select({ remaining: sql<number>`public.tangmo_remaining()` })
+          .from(games).where(eq(games.slug, game.slug))
+        if (body.quantity > stock.remaining) throw status(409, "Insufficient Tangmo stock")
+      }
       const [{ active }] = await tx
         .select({ active: count() })
         .from(preorders)

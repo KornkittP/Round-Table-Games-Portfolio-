@@ -37,6 +37,17 @@ beforeEach(async () => {
 })
 
 describe("CreatePreorder", () => {
+  it("counts Tangmo copies across buyers, releases cancellations, and prevents overselling on reactivation", async () => {
+    const gameSlug = "tangmo-tangmo-tangmo"
+    await t.db.update(games).set({ preorderOpen: true }).where(eq(games.slug, gameSlug))
+    const first = await CreatePreorder.execute(a, body({ gameSlug, quantity: 10 }))
+    await expect(CreatePreorder.execute(b, body({ gameSlug, quantity: 10 }))).rejects.toMatchObject({ code: 409 })
+    await CreatePreorder.execute(b, body({ gameSlug, quantity: 9 }))
+    await expect(CreatePreorder.execute(a, body({ gameSlug }))).rejects.toMatchObject({ code: 409 })
+    await t.db.update(preorders).set({ status: "CANCELLED" }).where(eq(preorders.id, first.id))
+    await CreatePreorder.execute(b, body({ gameSlug, quantity: 10 }))
+    await expect(t.db.update(preorders).set({ status: "NEW" }).where(eq(preorders.id, first.id)).execute()).rejects.toThrow()
+  })
   it("answers 404 for an unknown game", () => {
     expect(CreatePreorder.execute(a, body({ gameSlug: "nope" }))).rejects.toMatchObject({ code: 404 })
   })
