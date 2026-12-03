@@ -45,7 +45,9 @@ export function Home({ lang, games }: { lang: Locale; games: Game[] }) {
         <div>
           <h2>{t.studioNote}</h2>
           <p>{lang === "th" ? "แตงโม แตงโม แตงโม เตรียมเปิดตัวเดือนธันวาคม 2569 ที่งาน Thailand Indy Board Game Market บิ๊กซี ราชดำริ ตรงข้ามเซ็นทรัลเวิลด์" : "Tangmo Tangmo Tangmo is planned for the Thailand Indy Board Game Market in December 2026 at Big C Ratchadamri, opposite CentralWorld."}</p>
-          
+          {featured?.slug === "tangmo-tangmo-tangmo" && (
+            <Link href={base + "/games/" + featured.slug + "/preorder"}>{t.preorderDetails} →</Link>
+          )}
         </div>
         {featured && (
           <Link className="feature" href={base + "/games/" + featured.slug}>

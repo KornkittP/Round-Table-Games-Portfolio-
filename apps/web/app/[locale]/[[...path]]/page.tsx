@@ -80,6 +80,37 @@ export default async function Page({ params }: Props) {
     if (!g) notFound()
     const open = canReserve(g),
       href = base + "/games/" + encodeURIComponent(g.slug)
+    const tangmo = g.slug === "tangmo-tangmo-tangmo"
+    if (path.length === 3 && tangmo) {
+      const edition = editions[g.slug]
+      return (
+        <section className="wrap inside">
+          <Link href={href}>← {t.overview}</Link>
+          <div className="detail">
+            <div className="cover">
+              <Image src={artwork(g)} alt={g.title} width={1118} height={1118} sizes="(max-width: 760px) 100vw, 45vw" />
+            </div>
+            <div>
+              <small className="label">{t.order}</small>
+              <h1>{g.title}</h1>
+              <p>{edition.players} {thai ? "คน" : "players"} · {edition.minutes} {thai ? "นาที" : "min"} · {thai ? "อายุ" : "Ages"} {edition.age}</p>
+              <p>{thai ? "พบกับ แตงโม แตงโม แตงโม ที่งาน Thailand Indy Board Game Market (TIBM) เดือนธันวาคม 2569 ณ บิ๊กซี ราชดำริ ตรงข้ามเซ็นทรัลเวิลด์" : "Tangmo Tangmo Tangmo will be available at Thailand Indy Board Game Market (TIBM) in December 2026 at Big C Ratchadamri, opposite CentralWorld."}</p>
+              {g.priceThb !== null && <p>{t.price} · {new Intl.NumberFormat(lang, { style: "currency", currency: "THB" }).format(g.priceThb)}</p>}
+              {g.preorderCloses && <p>{t.ends} · {new Intl.DateTimeFormat(lang, { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Bangkok" }).format(new Date(g.preorderCloses))} ({thai ? "เวลาไทย" : "Bangkok time"})</p>}
+              {open ? <>
+                <p>{thai ? "แจ้งจำนวนกล่องที่ต้องการจองและเบอร์ติดต่อ ส่งคำขอจองได้โดยไม่ต้องโอนเงินล่วงหน้า" : "Request the number of copies you’d like and leave a contact number. No advance payment is required."}</p>
+                <Reservations lang={lang} slug={g.slug} tibm />
+              </> : (
+                <div className="panel">
+                  <p>{thai ? "ขณะนี้ยังไม่รับจอง" : "Pre-orders are currently closed."}</p>
+                  <Link className="btn" href={base + "/playground#" + g.slug}>{thai ? "ลองเล่น แตงโม แตงโม แตงโม" : "Try the Tangmo demo"}</Link>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )
+    }
     if (path.length === 3)
       return (
         <section className="wrap inside narrow">
@@ -192,9 +223,9 @@ export default async function Page({ params }: Props) {
               </div>
             </section>}
             <div className="actions">
-              {open && (
+              {(open || tangmo) && (
                 <Link className="btn primary" href={href + "/preorder"}>
-                  {t.order}
+                  {open ? t.order : t.preorderDetails}
                 </Link>
               )}
               {links.map(

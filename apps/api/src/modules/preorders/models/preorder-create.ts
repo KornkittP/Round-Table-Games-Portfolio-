@@ -16,6 +16,9 @@ export namespace PreorderCreateModel {
   })
 
   export type Body = z.infer<typeof bodySchema>
+  export const tibmReservationSchema = bodySchema.omit({ address: true }).extend({
+    gameSlug: z.literal("tangmo-tangmo-tangmo")
+  })
   const maxBytes = 2 * 1024 * 1024
   export const proofSchema = z.object({
     mimeType: z.enum(["image/png", "image/jpeg"]),

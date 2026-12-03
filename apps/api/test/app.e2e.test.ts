@@ -126,6 +126,17 @@ describe("pre-orders", () => {
 })
 
 describe("admin routes", () => {
+  it("accepts a Tangmo reservation without a receipt or shipping address only while open", async () => {
+    const reserve = (token?: string) => call("/preorders/tibm", {
+      method: "POST", token, body: { name: "Test", phone: "0812345678", gameSlug: "tangmo-tangmo-tangmo", quantity: 1 }
+    })
+    expect((await reserve()).status).toBe(401)
+    expect((await reserve("token-admin")).status).toBe(400)
+    await t.db.update(games).set({ preorderOpen: true }).where(eq(games.slug, "tangmo-tangmo-tangmo"))
+    const response = await reserve("token-admin")
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ status: "NEW", address: "", quantity: 1 })
+  })
   it("accepts a receipt for review and restricts downloads to the studio admin", async () => {
     const path = "/preorders/with-receipt"
     const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kAVkAAAAASUVORK5CYII="

@@ -16,10 +16,12 @@ function auth() {
 export function Reservations({
   lang,
   slug,
+  tibm = false,
   titles = {}
 }: {
   lang: Locale
   slug?: string
+  tibm?: boolean
   titles?: Record<string, string>
 }) {
   const t = messages[lang],
@@ -156,7 +158,7 @@ export function Reservations({
   if (done)
     return (
       <div className="panel" role="status">
-        <h2>{t.confirmed}</h2>
+        <h2>{tibm ? t.requestReceived : t.confirmed}</h2>
         <p>{done}</p>
         <Link href={"/" + lang + "/account"}>{t.orders}</Link>
       </div>
@@ -172,19 +174,23 @@ export function Reservations({
         setError("")
         const f = new FormData(e.currentTarget)
         try {
-          const receipt = f.get("paymentProof")
-          if (!(receipt instanceof File) || !receipt.size || receipt.size > 2 * 1024 * 1024 ||
-              !["image/jpeg", "image/png"].includes(receipt.type)) {
-            setError(t.receiptHint)
-            return
+          let paymentProof
+          if (!tibm) {
+            const receipt = f.get("paymentProof")
+            if (!(receipt instanceof File) || !receipt.size || receipt.size > 2 * 1024 * 1024 ||
+                !["image/jpeg", "image/png"].includes(receipt.type)) {
+              setError(t.receiptHint)
+              return
+            }
+            const dataUrl = await new Promise<string>((resolve, reject) => {
+              const reader = new FileReader()
+              reader.onload = () => resolve(String(reader.result))
+              reader.onerror = () => reject(reader.error)
+              reader.readAsDataURL(receipt)
+            })
+            paymentProof = { mimeType: receipt.type, data: dataUrl.split(",")[1] }
           }
-          const dataUrl = await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(String(reader.result))
-            reader.onerror = () => reject(reader.error)
-            reader.readAsDataURL(receipt)
-          })
-          const r = await fetch(api + "/preorders/with-receipt", {
+          const r = await fetch(api + (tibm ? "/preorders/tibm" : "/preorders/with-receipt"), {
             method: "POST",
             headers: {
               Authorization: "Bearer " + session.access_token,
@@ -194,10 +200,10 @@ export function Reservations({
               gameSlug: slug,
               name: f.get("name"),
               phone: f.get("phone"),
-              address: f.get("address"),
+              address: tibm ? undefined : f.get("address"),
               quantity: Number(f.get("quantity")),
               notes: f.get("notes"),
-              paymentProof: { mimeType: receipt.type, data: dataUrl.split(",")[1] }
+              paymentProof
             })
           })
           if (!r.ok) {
@@ -252,7 +258,7 @@ export function Reservations({
           required
         />
       </label>
-      <label>
+      {!tibm && <label>
         {t.address}
         <textarea
           name="address"
@@ -261,7 +267,7 @@ export function Reservations({
           maxLength={500}
           required
         />
-      </label>
+      </label>}
       <label>
         {t.quantity}
         <input
@@ -277,14 +283,14 @@ export function Reservations({
         {t.notes}
         <textarea name="notes" maxLength={500} />
       </label>
-      <label>
+      {!tibm && <><label>
         {t.receipt}
         <input type="file" name="paymentProof" accept="image/jpeg,image/png" required aria-describedby="receipt-help" />
       </label>
-      <small id="receipt-help">{t.receiptHint}</small>
+      <small id="receipt-help">{t.receiptHint}</small></>}
       <label className="check">
         <input type="checkbox" required />
-        {t.consent}
+        {tibm ? t.reservationConsent : t.consent}
       </label>
       <button className="btn primary" disabled={busy}>
         {busy ? t.loading : t.submit}
