@@ -438,6 +438,10 @@ h2 i {
   border-top: 1px solid var(--line);
   padding: 1rem 0;
 }
+.metricPanels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.metricPanels li { padding:.3rem 0; }
+.metricPanels li strong { float:right; }
+details.order summary { cursor:pointer; overflow-wrap:anywhere; }
 .trap,
 .skip:not(:focus) {
   position: absolute;

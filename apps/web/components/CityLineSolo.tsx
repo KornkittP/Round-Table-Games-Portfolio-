@@ -1,5 +1,6 @@
 "use client"
 
+import { recordActivity } from "@/lib/activity"
 import { useEffect, useState } from "react"
 import { cards, type SymbolName } from "@/lib/city-line/cards"
 import { forcedScoring, legalFaces, place, scores, startGame, type Face, type Placement, type Game } from "@/lib/city-line/engine"
@@ -57,6 +58,7 @@ export function CityLineSolo({ lang }: { lang: Locale }) {
   const finished = !!game && !game.deck.length
 
   function restart() {
+    recordActivity("play:city-line")
     setFirst(Math.random() < .5 ? "human" : "bot")
     setGame(startGame())
     setSelection("city")

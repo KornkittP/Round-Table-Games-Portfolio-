@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test"
 import { eq, games } from "@repo/database"
 import { app } from "../src/index.js"
 import { VerifyToken } from "../src/modules/auth/use-cases.js"
-import { createTestDb, FAKE_VERIFIER } from "./helpers.js"
+import { createTestDb, FAKE_VERIFIER, USER_A } from "./helpers.js"
 
 let t: Awaited<ReturnType<typeof createTestDb>>
 
@@ -126,6 +126,26 @@ describe("pre-orders", () => {
 })
 
 describe("admin routes", () => {
+  it("restricts dashboard counts and orders to the configured account, including when another user is admin", async () => {
+    const previous = process.env.STUDIO_OWNER_USER_ID
+    try {
+      delete process.env.STUDIO_OWNER_USER_ID
+      expect((await call("/backoffice", { token: "token-a" })).status).toBe(403)
+      process.env.STUDIO_OWNER_USER_ID = USER_A.sub
+      expect((await call("/backoffice")).status).toBe(401)
+      expect((await call("/backoffice", { token: "token-b" })).status).toBe(403)
+      expect((await call("/backoffice", { token: "token-admin" })).status).toBe(403)
+      expect((await call("/activity",{method:"POST",body:{event:"unlisted"}})).status).toBe(422)
+      for (let i=0;i<2;i++) expect((await call("/activity",{method:"POST",body:{event:"play:city-line"}})).status).toBe(204)
+      const response = await call("/backoffice", { token:"token-a" })
+      expect(response.status).toBe(200)
+      expect(response.headers.get("cache-control")).toContain("no-store")
+      expect(await response.json()).toMatchObject({counts:[{event:"play:city-line",total:2}],orders:{data:expect.any(Array)}})
+    } finally {
+      if (previous === undefined) delete process.env.STUDIO_OWNER_USER_ID
+      else process.env.STUDIO_OWNER_USER_ID = previous
+    }
+  })
   it("accepts a Tangmo reservation without a receipt or shipping address only while open", async () => {
     const reserve = (token?: string) => call("/preorders/tibm", {
       method: "POST", token, body: { name: "Test", phone: "0812345678", gameSlug: "tangmo-tangmo-tangmo", quantity: 1, fulfillment: "pickup", pickupDate: "2026-12-13" }

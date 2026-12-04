@@ -4,7 +4,10 @@ import { MeModel } from "./models.js"
 
 export const userModule = new Elysia({ prefix: "/users" }).use(authPlugin).get(
   "/me",
-  ({ user }) => user,
+  ({ user, set }) => {
+    set.headers["Cache-Control"] = "private, no-store"
+    return { ...user, studioOwner: user.id === process.env.STUDIO_OWNER_USER_ID }
+  },
   {
     response: { 200: MeModel.responseSchema },
     detail: {

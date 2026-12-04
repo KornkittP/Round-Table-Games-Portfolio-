@@ -5,6 +5,7 @@ import { Elysia } from "elysia"
 import z from "zod"
 import { Env } from "./lib/env.js"
 import { gamesModule } from "./modules/games/index.js"
+import { activityModule, backofficeModule } from "./modules/backoffice/index.js"
 import { preordersModule } from "./modules/preorders/index.js"
 import { userModule } from "./modules/user/index.js"
 
@@ -27,6 +28,8 @@ export const app = new Elysia()
   .use(gamesModule)
   .use(userModule)
   .use(preordersModule)
+  .use(activityModule)
+  .use(backofficeModule)
 
 export type App = typeof app
 

@@ -1,5 +1,5 @@
 import { userSelectSchema } from "@repo/database"
-import type z from "zod"
+import z from "zod"
 
 export namespace MeModel {
   export const responseSchema = userSelectSchema.pick({
@@ -7,7 +7,7 @@ export namespace MeModel {
     email: true,
     name: true,
     role: true
-  })
+  }).extend({ studioOwner: z.boolean() })
 
   export type Response = z.infer<typeof responseSchema>
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { recordActivity } from "@/lib/activity"
 import {useEffect,useState} from "react"
 import {areas,ask,botMove,canGuess,count,deal,guess,handMask,mask,reveal,winners,type Round,type questions} from "@/lib/tangmo/engine"
 import type {Locale} from "@/lib/locale"
@@ -39,7 +40,7 @@ export function TangmoDemo({lang}:{lang:Locale}){
     const timer=setTimeout(()=>set(botMove(r)),450)
     return ()=>clearTimeout(timer)
   },[r])
-  function restart(){set(deal());select(-1);setArea(0);setEstimate(8)}
+  function restart(){recordActivity("play:tangmo-tangmo-tangmo");set(deal());select(-1);setArea(0);setEstimate(8)}
   const slot=r && choice>=0 && choice!==r.pointer ? choice : ((r?.pointer??0)+1)%4
   const q=r?.slots[slot], regions=q?areas(q):[], area=regions[areaIndex]??regions[0]
   const yours=r?handMask(r.hands[0]):0, bot=r?handMask(r.hands[1]):0

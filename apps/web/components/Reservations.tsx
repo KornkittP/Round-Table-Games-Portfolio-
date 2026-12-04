@@ -1,19 +1,12 @@
 "use client"
 import { useEffect, useState, useRef } from "react"
 import Link from "next/link"
-import { createClient, type Session } from "@supabase/supabase-js"
+import type { Session } from "@supabase/supabase-js"
+import { studioAuth as auth } from "@/lib/studio-auth"
 import { messages, type Locale } from "@/lib/locale"
 import { shippingStarts, tangmoShipping } from "@/lib/tangmo-price"
 import type { PreorderModel } from "../../api/src/modules/preorders/models/preorder"
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
-  key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-  api = process.env.NEXT_PUBLIC_API_URL
-let client: ReturnType<typeof createClient> | undefined
-function auth() {
-  if (url && key && api && !client)
-    client = createClient(url, key, { auth: { flowType: "pkce" } })
-  return client
-}
+const api = process.env.NEXT_PUBLIC_API_URL
 export function Reservations({
   lang,
   slug,
@@ -45,6 +38,7 @@ export function Reservations({
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
   const [consent, setConsent] = useState(false)
+  const [ownerId, setOwnerId] = useState("")
   useEffect(() => {
     setName("")
     setPhone("")
@@ -89,6 +83,14 @@ export function Reservations({
   useEffect(() => {
     if (!session || slug) return
     const controller = new AbortController()
+    fetch(api + "/users/me", {
+      headers: { Authorization: "Bearer " + session.access_token },
+      signal: controller.signal, cache: "no-store"
+    }).then(async r => {
+      if (!r.ok) return
+      const me = await r.json()
+      if (!controller.signal.aborted) setOwnerId(me.studioOwner ? me.id : "")
+    }).catch(() => {})
     setOrders(null)
     setError("")
     fetch(api + "/preorders/mine", {
@@ -160,6 +162,7 @@ export function Reservations({
           <h2>{t.orders}</h2>
           {logout}
         </div>
+        {ownerId === session.user.id && <Link className="btn" href={"/" + lang + "/backoffice"}>{thai ? "หลังบ้านสตูดิโอ" : "Studio backoffice"}</Link>}
         {error ? (
           <p role="alert">
             {error}{" "}
