@@ -26,6 +26,9 @@ export const preordersModule = new Elysia({ prefix: "/preorders" })
   })
   .post("/tibm", ({ user, body }) => CreatePreorder.execute(user, { ...body, address: body.fulfillment === "delivery" ? body.address : "" }), {
     body: PreorderCreateModel.tibmReservationSchema,
+    error: ({ code }) => {
+      if (code === "VALIDATION") return status(422, "Invalid order details or receipt")
+    },
     beforeHandle: createChecks,
     response: { 200: PreorderModel.responseSchema },
     detail: { summary: "Request copies of Tangmo for TIBM", tags: ["Preorder"] }

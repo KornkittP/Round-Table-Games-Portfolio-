@@ -10,6 +10,14 @@ export function Home({ lang, games }: { lang: Locale; games: Game[] }) {
   const featured = games.find((g) => g.slug === "tangmo-tangmo-tangmo") ?? games[0]
   return (
     <>
+      <aside className="tangmoBanner wrap">
+        <div><strong>{lang === "th" ? "แตงโม แตงโม แตงโม" : "Tangmo Tangmo Tangmo"}</strong>
+          <span>{lang === "th" ? "เลือกจัดส่งถึงบ้าน หรือรับเกมที่งาน TIBM" : "Choose home delivery or pickup at TIBM."}</span>
+        </div>
+        <Link className="btn primary" href={base + "/games/tangmo-tangmo-tangmo/preorder"}>
+          {lang === "th" ? "จองเกมแตงโม" : "Pre-order Tangmo"} →
+        </Link>
+      </aside>
       <section className="hero wrap">
         <div>
           <div className="eyebrow">

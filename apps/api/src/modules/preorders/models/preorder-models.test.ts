@@ -18,7 +18,8 @@ it("requires the selected fulfillment details for Tangmo", () => {
   const parse = (extra: object) => PreorderCreateModel.tibmReservationSchema.safeParse({ ...base, ...extra })
   expect(parse({}).success).toBe(false)
   expect(parse({ fulfillment: "delivery", address: " " }).success).toBe(false)
-  expect(parse({ fulfillment: "delivery" }).success).toBe(true)
+  expect(parse({ fulfillment: "delivery" }).success).toBe(false)
+  expect(parse({ fulfillment: "delivery", paymentProof: { mimeType: "image/png", data: "iVBORw0KGgo=" } }).success).toBe(true)
   expect(parse({ fulfillment: "pickup" }).success).toBe(false)
   expect(parse({ fulfillment: "pickup", pickupDate: "2026-12-14" }).success).toBe(false)
   for (const pickupDate of ["2026-12-12", "2026-12-13"]) {

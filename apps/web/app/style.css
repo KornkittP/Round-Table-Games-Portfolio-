@@ -731,3 +731,24 @@ footer { background: var(--grain), #e9e2ef; }
 .melon-log ol { max-height: 15rem; overflow: auto; }
 @media (max-width: 650px) { .melon-table { grid-template-columns: 1fr; } }
 .revealed-scan { margin: 0; min-width: 0; }
+
+.tangmoBanner {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-block: 1rem; padding: 1rem clamp(1rem, 3vw, 2rem);
+  background: var(--grain), #fff0dc; border: 1px solid var(--line); border-radius: 12px;
+}
+.tangmoBanner strong, .tangmoBanner span { display: block; }
+.tangmoBanner strong { font-size: 1.25rem; }
+.tangmoBanner .btn { min-height: 44px; }
+.tangmoOrder > div, .tangmoOrder input { min-width: 0; max-width: 100%; }
+@media (max-width: 760px) {
+  .tangmoOrder .cover { width: 6rem; }
+  .tangmoOrder .form { width: 100%; }
+  .tangmoOrder .orderChoices label, .tangmoOrder .quantityLine span { min-height: 44px; }
+  .tangmoOrder .quantityLine span { min-width: 44px; }
+  .tangmoOrder input, .tangmoOrder textarea { font-size: 1rem; }
+}
+@media (max-width: 520px) {
+  .tangmoBanner { align-items: stretch; flex-direction: column; gap: .65rem; }
+}
+.tangmoOrder #reserve { scroll-margin-top: 6rem; }

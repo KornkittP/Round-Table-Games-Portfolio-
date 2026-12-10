@@ -157,6 +157,21 @@ describe("admin routes", () => {
     expect(response.status).toBe(200)
     expect(await response.json()).toMatchObject({ status: "NEW", fulfillment: "pickup", pickupDate: "2026-12-13", address: "", quantity: 1 })
   })
+  it("stores a Tangmo delivery slip for review and rejects a missing slip", async () => {
+    await t.db.update(games).set({ preorderOpen: true }).where(eq(games.slug, "tangmo-tangmo-tangmo"))
+    const delivery = { ...order, gameSlug: "tangmo-tangmo-tangmo", fulfillment: "delivery" }
+    const submit = (body: unknown) => call("/preorders/tibm", { method: "POST", token: "token-admin", body })
+    const invalid = await submit(delivery)
+    expect(invalid.status).toBe(422)
+    expect(await invalid.text()).not.toContain(delivery.address)
+    const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kAVkAAAAASUVORK5CYII="
+    const response = await submit({ ...delivery, paymentProof: { mimeType: "image/png", data } })
+    expect(response.status).toBe(200)
+    const created = await response.json() as { id: string }
+    expect(created).toMatchObject({ status: "NEW", fulfillment: "delivery", address: delivery.address })
+    const receipt = await call("/preorders/" + created.id + "/payment-proof", { token: "token-admin" })
+    expect(Buffer.from(await receipt.arrayBuffer()).toString("base64")).toBe(data)
+  })
   it("accepts a receipt for review and restricts downloads to the studio admin", async () => {
     const path = "/preorders/with-receipt"
     const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kAVkAAAAASUVORK5CYII="
