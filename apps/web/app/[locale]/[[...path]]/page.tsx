@@ -93,19 +93,18 @@ export default async function Page({ params }: Props) {
             <div>
               <small className="label">{t.order}</small>
               <h1>{g.title}</h1>
-              {open && g.remainingCopies !== 0 && <a href="#reserve" className="btn primary">{thai ? "กรอกข้อมูลจอง" : "Go to reservation form"} ↓</a>}
+              {open && <a href="#reserve" className="btn primary">{thai ? "กรอกข้อมูลจอง" : "Go to reservation form"} ↓</a>}
               <p>{edition.players} {thai ? "คน" : "players"} · {edition.minutes} {thai ? "นาที" : "min"} · {thai ? "อายุ" : "Ages"} {edition.age}</p>
               <p>{thai ? "พบกันที่ตลาดนัดบอร์ดเกมอินดี้ (TIBM) ชั้น 6 บิ๊กซี ราชดำริ ตรงข้ามเซ็นทรัลเวิลด์ วันที่ 12 ธ.ค. 2569 เวลา 10.00–21.00 น. และวันที่ 13 ธ.ค. เวลา 10.00–20.00 น." : "Find us at Thailand Indy Board Game Market (TIBM), floor 6 of Big C Ratchadamri, opposite CentralWorld. Saturday, December 12, 2026, 10 am–9 pm and Sunday, December 13, 10 am–8 pm (Bangkok time)."}</p>
               {g.priceThb !== null && <p>{t.price} · {new Intl.NumberFormat(lang, { style: "currency", currency: "THB" }).format(g.priceThb)}</p>}
               {g.preorderCloses && <p>{t.ends} · {new Intl.DateTimeFormat(lang, { dateStyle: "long", timeStyle: "short", timeZone: "Asia/Bangkok" }).format(new Date(g.preorderCloses))} ({thai ? "เวลาไทย" : "Bangkok time"})</p>}
-              {g.remainingCopies !== undefined && <p><strong>{thai ? `เหลือให้จอง ${g.remainingCopies} กล่อง` : `${g.remainingCopies} copies available to reserve`}</strong></p>}
-              <p>{thai ? "ชำระที่งาน TIBM หรือชำระผ่านเว็บไซต์ภายในวันที่ 13 ธ.ค. 2569 ตามเวลาไทย จัดส่งฟรี ตั้งแต่วันที่ 14 ธ.ค. คิดค่าจัดส่ง 30 บาทต่อคำสั่งซื้อ ไม่ว่าจะสั่งกี่กล่อง" : "Shipping is free for payments made at TIBM or online through December 13, Bangkok time. From December 14, shipping is ฿30 per order, regardless of how many copies you buy."}</p>
-              {open && g.remainingCopies !== 0 ? <>
-                <p>{thai ? "เลือกจัดส่งเพื่อกรอกที่อยู่และแนบสลิป หรือเลือกรับเกมและชำระเงินที่งาน" : "For delivery, enter your address and attach your payment slip. For pickup, choose a day and pay at the event."}</p>
-                <div id="reserve"><Reservations lang={lang} slug={g.slug} tibm remainingCopies={g.remainingCopies} priceThb={g.priceThb} /></div>
+              <p>{thai ? "ชำระภายในวันที่ 13 ธ.ค. 2569 ตามเวลาไทย จัดส่งฟรี ตั้งแต่วันที่ 14 ธ.ค. คิดค่าจัดส่ง 30 บาทต่อคำสั่งซื้อ ไม่ว่าจะสั่งกี่กล่อง" : "Shipping is free for payments made through December 13, Bangkok time. From December 14, shipping is ฿30 per order, regardless of how many copies you buy."}</p>
+              {open ? <>
+                <p>{thai ? "จองเกมรอบถัดไปสำหรับจัดส่ง กรอกที่อยู่และแนบสลิปชำระเงิน" : "Reserve copies for delivery from the next batch. Enter your shipping address and attach your payment slip."}</p>
+                <div id="reserve"><Reservations lang={lang} slug={g.slug} tibm priceThb={g.priceThb} /></div>
               </> : (
                 <div className="panel">
-                  <p>{g.remainingCopies === 0 ? (thai ? "ยอดจองเต็มแล้ว" : "All available copies have been reserved.") : (thai ? "ขณะนี้ยังไม่รับจอง" : "Pre-orders are currently closed.")}</p>
+                  <p>{thai ? "ขณะนี้ยังไม่รับจอง" : "Pre-orders are currently closed."}</p>
                   <Link className="btn" href={base + "/playground#" + g.slug}>{thai ? "ลองเล่น แตงโม แตงโม แตงโม" : "Try the Tangmo demo"}</Link>
                 </div>
               )}

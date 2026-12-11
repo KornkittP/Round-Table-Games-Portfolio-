@@ -61,7 +61,7 @@ export const preorders = pgTable(
   (table) => [
     index("preorders_user_idx").on(table.userId),
     index("preorders_game_idx").on(table.gameSlug),
-    check("preorders_quantity_range", sql`${table.quantity} between 1 and 10`),
+    check("preorders_quantity_range", sql`${table.quantity} >= 1 and (${table.gameSlug} = 'tangmo-tangmo-tangmo' or ${table.quantity} <= 10)`),
 
     // RLS policies
     pgPolicy("user can view own preorders", {

@@ -11,14 +11,12 @@ export function Reservations({
   lang,
   slug,
   tibm = false,
-  remainingCopies,
   priceThb,
   titles = {}
 }: {
   lang: Locale
   slug?: string
   tibm?: boolean
-  remainingCopies?: number
   priceThb?: number | null
   titles?: Record<string, string>
 }) {
@@ -32,8 +30,6 @@ export function Reservations({
     [retry, setRetry] = useState(0)
   const sending = useRef(false)
   const [quantity, setQuantity] = useState("1")
-  const [method, setMethod] = useState<"" | "pickup" | "delivery">("")
-  const [pickupDate, setPickupDate] = useState("")
   const [name, setName] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
@@ -45,17 +41,13 @@ export function Reservations({
     setPhone("")
     setReceiptValid(false)
     setAddress("")
-    setMethod("")
-    setPickupDate("")
     setQuantity("1")
     setConsent(false)
     setDone("")
   }, [session?.user.id, slug])
-  const maxCopies = Math.min(10, remainingCopies ?? 10)
+  const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1 && Number(quantity) <= 2147483647
   const complete = Boolean(name.trim()) && /^[0-9+\-\s()]{8,20}$/.test(phone.trim()) &&
-    Number(quantity) >= 1 && Number(quantity) <= maxCopies &&
-    ((method === "delivery" && receiptValid && address.trim().length >= 5) ||
-     (method === "pickup" && ["2026-12-12", "2026-12-13"].includes(pickupDate)))
+    validQuantity && receiptValid && address.trim().length >= 5
   const thai = lang === "th"
   const deliveryLabel = thai ? "จัดส่ง" : "Delivery"
   const pickupLabel = thai ? "รับที่งาน TIBM" : "Pick up at TIBM"
@@ -210,8 +202,8 @@ export function Reservations({
   if (done)
     return (
       <div className="panel" role="status">
-        <h2>{tibm && method === "pickup" ? t.requestReceived : t.confirmed}</h2>
-        {tibm && <p>{method === "pickup" ? pickupLabel + " · " + pickupLabelFor(pickupDate) : deliveryLabel} · {t.quantity} {quantity}</p>}
+        <h2>{t.confirmed}</h2>
+        {tibm && <p>{deliveryLabel} · {t.quantity} {quantity}</p>}
         <p>{done}</p>
         <Link href={"/" + lang + "/account"}>{t.orders}</Link>
       </div>
@@ -228,22 +220,19 @@ export function Reservations({
         setError("")
         const f = new FormData(e.currentTarget)
         try {
-          let paymentProof
-          if (!tibm || method === "delivery") {
-            const receipt = f.get("paymentProof")
-            if (!(receipt instanceof File) || !receipt.size || receipt.size > 2 * 1024 * 1024 ||
-                !["image/jpeg", "image/png"].includes(receipt.type)) {
-              setError(t.receiptHint)
-              return
-            }
-            const dataUrl = await new Promise<string>((resolve, reject) => {
-              const reader = new FileReader()
-              reader.onload = () => resolve(String(reader.result))
-              reader.onerror = () => reject(reader.error)
-              reader.readAsDataURL(receipt)
-            })
-            paymentProof = { mimeType: receipt.type, data: dataUrl.split(",")[1] }
+          const receipt = f.get("paymentProof")
+          if (!(receipt instanceof File) || !receipt.size || receipt.size > 2 * 1024 * 1024 ||
+              !["image/jpeg", "image/png"].includes(receipt.type)) {
+            setError(t.receiptHint)
+            return
           }
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(String(reader.result))
+            reader.onerror = () => reject(reader.error)
+            reader.readAsDataURL(receipt)
+          })
+          const paymentProof = { mimeType: receipt.type, data: dataUrl.split(",")[1] }
           const r = await fetch(api + (tibm ? "/preorders/tibm" : "/preorders/with-receipt"), {
             method: "POST",
             headers: {
@@ -254,9 +243,8 @@ export function Reservations({
               gameSlug: slug,
               name: f.get("name"),
               phone: f.get("phone"),
-              address: !tibm || method === "delivery" ? f.get("address") : undefined,
-              fulfillment: tibm ? method : undefined,
-              pickupDate: tibm && method === "pickup" ? pickupDate : undefined,
+              address: f.get("address"),
+              fulfillment: tibm ? "delivery" : undefined,
               quantity: Number(f.get("quantity")),
               notes: f.get("notes"),
               paymentProof
@@ -316,16 +304,7 @@ export function Reservations({
           required
         />
       </label>
-      {tibm && <fieldset className="orderChoices">
-        <legend>{thai ? "วิธีรับเกม" : "How would you like to receive your game?"}</legend>
-        <label><input type="radio" name="fulfillment" required value="delivery" checked={method === "delivery"} onChange={() => setMethod("delivery")} />{deliveryLabel}</label>
-        <label><input type="radio" name="fulfillment" required value="pickup" checked={method === "pickup"} onChange={() => { setMethod("pickup"); setReceiptValid(false); setError("") }} />{pickupLabel}</label>
-      </fieldset>}
-      {tibm && method === "pickup" && <fieldset className="orderChoices">
-        <legend>{thai ? "วันที่ต้องการรับเกม" : "Preferred pickup day"}</legend>
-        {["2026-12-12", "2026-12-13"].map(day => <label key={day}><input type="radio" name="pickupDate" value={day} required checked={pickupDate === day} onChange={() => setPickupDate(day)} />{pickupLabelFor(day)}</label>)}
-      </fieldset>}
-      {(!tibm || method === "delivery") && <label>
+      <label>
         {t.address}
         <textarea
           name="address"
@@ -336,34 +315,29 @@ export function Reservations({
           maxLength={500}
           required
         />
-      </label>}
-      {tibm ? <fieldset className="orderChoices quantityLine">
-        <legend>{t.quantity}</legend>
-        {Array.from({ length: maxCopies }, (_, index) => String(index + 1)).map(n => (
-          <label key={n}><input type="radio" name="quantity" value={n} checked={quantity === n} onChange={() => setQuantity(n)} /><span>{n}</span></label>
-        ))}
-      </fieldset> : <label>
+      </label>
+      <label>
         {t.quantity}
         <input
           name="quantity"
           type="number"
+          inputMode="numeric"
+          step={1}
+          max={tibm ? undefined : 10}
           min={1}
-          max={Math.min(10, remainingCopies ?? 10)}
           value={quantity}
           onChange={(event) => setQuantity(event.target.value)}
           required
         />
-      </label>}
-      {tibm && priceThb != null && Number(quantity) >= 1 && Number(quantity) <= Math.min(10, remainingCopies ?? 10) &&
-        method && <p aria-live="polite">{lang === "th" ? "ค่าจัดส่งหากชำระวันนี้" : "Shipping if paid today"} ฿{method === "pickup" ? 0 : shipping}
-          <br />{lang === "th" ? "ยอดรวมหากชำระวันนี้" : "Total if paid today"} ฿{(Number(quantity) * priceThb + (method === "pickup" ? 0 : shipping)).toLocaleString(lang)}</p>}
+      </label>
+      {tibm && priceThb != null && validQuantity && <p aria-live="polite">{lang === "th" ? "ค่าจัดส่งหากชำระวันนี้" : "Shipping if paid today"} ฿{shipping}
+          <br />{lang === "th" ? "ยอดรวมหากชำระวันนี้" : "Total if paid today"} ฿{(Number(quantity) * priceThb + shipping).toLocaleString(lang)}</p>}
       <label>
         {t.notes}
         <textarea name="notes" maxLength={500} />
       </label>
-      {(!tibm || method === "delivery") && <>
-        {tibm && <p><a href="https://www.facebook.com/roundtablegames" target="_blank" rel="noopener noreferrer">{thai ? "สอบถามช่องทางชำระเงินจาก Round Table Games" : "Ask Round Table Games for payment instructions"}</a></p>}
-        <label>
+      {tibm && <p><a href="https://www.facebook.com/roundtablegames" target="_blank" rel="noopener noreferrer">{thai ? "สอบถามช่องทางชำระเงินจาก Round Table Games" : "Ask Round Table Games for payment instructions"}</a></p>}
+      <label>
         {t.receipt}
         <input type="file" name="paymentProof" accept="image/jpeg,image/png" required aria-describedby="receipt-help"
           onChange={e => {
@@ -373,12 +347,12 @@ export function Reservations({
             setError(file && !valid ? t.receiptHint : "")
           }} />
       </label>
-      <small id="receipt-help">{t.receiptHint}</small></>}
+      <small id="receipt-help">{t.receiptHint}</small>
       <label className="check">
         <input type="checkbox" name="consent" required checked={consent} disabled={tibm && !complete} onChange={e => setConsent(e.target.checked)} />
-        {tibm && method === "pickup" ? t.reservationConsent : t.consent}
+        {t.consent}
       </label>
-      {tibm && !complete && <small>{thai ? "กรอกข้อมูลและเลือกวิธีรับเกมให้ครบก่อนยืนยัน" : "Complete your contact and delivery or pickup details to confirm."}</small>}
+      {tibm && !complete && <small>{thai ? "กรอกข้อมูลจัดส่งและแนบสลิปก่อนยืนยัน" : "Enter your delivery details and attach your payment slip to confirm."}</small>}
       <button className="btn primary" disabled={busy || (tibm && (!complete || !consent))}>
         {busy ? t.loading : t.submit}
       </button>

@@ -23,7 +23,7 @@ it("requires the selected fulfillment details for Tangmo", () => {
   expect(parse({ fulfillment: "pickup" }).success).toBe(false)
   expect(parse({ fulfillment: "pickup", pickupDate: "2026-12-14" }).success).toBe(false)
   for (const pickupDate of ["2026-12-12", "2026-12-13"]) {
-    expect(parse({ fulfillment: "pickup", pickupDate }).success).toBe(true)
+    expect(parse({ fulfillment: "pickup", pickupDate }).success).toBe(false)
   }
 })
 

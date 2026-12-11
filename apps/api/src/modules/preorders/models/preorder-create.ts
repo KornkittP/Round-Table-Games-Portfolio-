@@ -16,9 +16,6 @@ export namespace PreorderCreateModel {
   })
 
   export type Body = z.infer<typeof bodySchema>
-  const tibmBase = bodySchema.omit({ address: true }).extend({
-    gameSlug: z.literal("tangmo-tangmo-tangmo")
-  })
   const maxBytes = 2 * 1024 * 1024
   export const proofSchema = z.object({
     mimeType: z.enum(["image/png", "image/jpeg"]),
@@ -31,10 +28,12 @@ export namespace PreorderCreateModel {
       ? image.subarray(0, 8).toString("hex") === "89504e470d0a1a0a"
       : image.subarray(0, 3).toString("hex") === "ffd8ff"
   }, "Upload a PNG or JPEG receipt up to 2 MiB")
-  export const tibmReservationSchema = z.discriminatedUnion("fulfillment", [
-    tibmBase.extend({ fulfillment: z.literal("delivery"), address: bodySchema.shape.address, paymentProof: proofSchema }),
-    tibmBase.extend({ fulfillment: z.literal("pickup"), pickupDate: z.enum(["2026-12-12", "2026-12-13"]) })
-  ])
+  export const tibmReservationSchema = bodySchema.extend({
+    gameSlug: z.literal("tangmo-tangmo-tangmo"),
+    fulfillment: z.literal("delivery"),
+    quantity: z.int32().positive(),
+    paymentProof: proofSchema
+  })
   export const receiptOrderSchema = bodySchema.extend({ paymentProof: proofSchema })
   export type PaymentProof = z.infer<typeof proofSchema>
 }

@@ -146,20 +146,14 @@ describe("admin routes", () => {
       else process.env.STUDIO_OWNER_USER_ID = previous
     }
   })
-  it("accepts a Tangmo reservation without a receipt or shipping address only while open", async () => {
-    const reserve = (token?: string) => call("/preorders/tibm", {
-      method: "POST", token, body: { name: "Test", phone: "0812345678", gameSlug: "tangmo-tangmo-tangmo", quantity: 1, fulfillment: "pickup", pickupDate: "2026-12-13" }
-    })
-    expect((await reserve()).status).toBe(401)
-    expect((await reserve("token-admin")).status).toBe(400)
-    await t.db.update(games).set({ preorderOpen: true }).where(eq(games.slug, "tangmo-tangmo-tangmo"))
-    const response = await reserve("token-admin")
-    expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({ status: "NEW", fulfillment: "pickup", pickupDate: "2026-12-13", address: "", quantity: 1 })
+  it("refuses new event pickup reservations", async () => {
+    const response = await call("/preorders/tibm", { method: "POST", token: "token-admin",
+      body: { ...order, gameSlug: "tangmo-tangmo-tangmo", fulfillment: "pickup", pickupDate: "2026-12-13" } })
+    expect(response.status).toBe(422)
   })
   it("stores a Tangmo delivery slip for review and rejects a missing slip", async () => {
     await t.db.update(games).set({ preorderOpen: true }).where(eq(games.slug, "tangmo-tangmo-tangmo"))
-    const delivery = { ...order, gameSlug: "tangmo-tangmo-tangmo", fulfillment: "delivery" }
+    const delivery = { ...order, quantity: 51, gameSlug: "tangmo-tangmo-tangmo", fulfillment: "delivery" }
     const submit = (body: unknown) => call("/preorders/tibm", { method: "POST", token: "token-admin", body })
     const invalid = await submit(delivery)
     expect(invalid.status).toBe(422)

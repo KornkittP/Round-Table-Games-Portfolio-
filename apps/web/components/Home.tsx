@@ -12,7 +12,7 @@ export function Home({ lang, games }: { lang: Locale; games: Game[] }) {
     <>
       <aside className="tangmoBanner wrap">
         <div><strong>{lang === "th" ? "แตงโม แตงโม แตงโม" : "Tangmo Tangmo Tangmo"}</strong>
-          <span>{lang === "th" ? "เลือกจัดส่งถึงบ้าน หรือรับเกมที่งาน TIBM" : "Choose home delivery or pickup at TIBM."}</span>
+          <span>{lang === "th" ? "จองเกมรอบถัดไป พร้อมจัดส่งถึงบ้าน" : "Reserve copies from the next batch for delivery."}</span>
         </div>
         <Link className="btn primary" href={base + "/games/tangmo-tangmo-tangmo/preorder"}>
           {lang === "th" ? "จองเกมแตงโม" : "Pre-order Tangmo"} →

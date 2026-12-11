@@ -43,6 +43,13 @@
       "when": 1796368466302,
       "tag": "0005_portfolio_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796965307666,
+      "tag": "0006_tangmo_backorders",
+      "breakpoints": true
     }
   ]
 }

@@ -24,7 +24,7 @@ export const preordersModule = new Elysia({ prefix: "/preorders" })
       tags: ["Preorder"]
     }
   })
-  .post("/tibm", ({ user, body }) => CreatePreorder.execute(user, { ...body, address: body.fulfillment === "delivery" ? body.address : "" }), {
+  .post("/tibm", ({ user, body }) => CreatePreorder.execute(user, body), {
     body: PreorderCreateModel.tibmReservationSchema,
     error: ({ code }) => {
       if (code === "VALIDATION") return status(422, "Invalid order details or receipt")
