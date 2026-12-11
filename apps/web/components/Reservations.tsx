@@ -7,17 +7,47 @@ import { messages, type Locale } from "@/lib/locale"
 import { shippingStarts, tangmoShipping } from "@/lib/tangmo-price"
 import type { PreorderModel } from "../../api/src/modules/preorders/models/preorder"
 const api = process.env.NEXT_PUBLIC_API_URL
+type TransferAccount = { number: string; holder: string }
+
+function TransferDetails({ thai, account }: { thai: boolean; account: TransferAccount }) {
+  const numberField = useRef<HTMLInputElement>(null)
+  const [feedback, setFeedback] = useState("")
+  async function copyNumber() {
+    try {
+      await navigator.clipboard.writeText(account.number)
+      setFeedback(thai ? "คัดลอกเลขบัญชีแล้ว" : "Account number copied.")
+    } catch {
+      numberField.current?.focus()
+      numberField.current?.select()
+      setFeedback(thai ? "เลือกเลขบัญชีแล้ว กรุณาใช้คำสั่งคัดลอก" : "Account number selected. Use your device’s Copy command.")
+    }
+  }
+  return (
+    <section className="transferDetails">
+      <strong>{thai ? "โอนเงินเข้าบัญชีธนาคารกรุงไทย" : "Bank transfer · Krungthai Bank"}</strong>
+      <p>{thai ? "ชื่อบัญชี" : "Account holder"} · <span lang="th">{account.holder}</span></p>
+      <label>{thai ? "เลขบัญชี" : "Account number"}
+        <input ref={numberField} value={account.number} readOnly dir="ltr" onFocus={e => e.currentTarget.select()} />
+      </label>
+      <button type="button" className="btn" onClick={copyNumber}>{thai ? "คัดลอกเลขบัญชี" : "Copy account number"}</button>
+      <small role="status">{feedback}</small>
+    </section>
+  )
+}
+
 export function Reservations({
   lang,
   slug,
   tibm = false,
   priceThb,
+  transferAccount,
   titles = {}
 }: {
   lang: Locale
   slug?: string
   tibm?: boolean
   priceThb?: number | null
+  transferAccount?: TransferAccount
   titles?: Record<string, string>
 }) {
   const t = messages[lang],
@@ -336,7 +366,8 @@ export function Reservations({
         {t.notes}
         <textarea name="notes" maxLength={500} />
       </label>
-      {tibm && <p><a href="https://www.facebook.com/roundtablegames" target="_blank" rel="noopener noreferrer">{thai ? "สอบถามช่องทางชำระเงินจาก Round Table Games" : "Ask Round Table Games for payment instructions"}</a></p>}
+      {tibm && (transferAccount ? <TransferDetails thai={thai} account={transferAccount} /> :
+        <p><a href="https://www.facebook.com/roundtablegames" target="_blank" rel="noopener noreferrer">{thai ? "สอบถามช่องทางชำระเงินจาก Round Table Games" : "Ask Round Table Games for payment instructions"}</a></p>)}
       <label>
         {t.receipt}
         <input type="file" name="paymentProof" accept="image/jpeg,image/png" required aria-describedby="receipt-help"

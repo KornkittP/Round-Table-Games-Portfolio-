@@ -752,3 +752,7 @@ footer { background: var(--grain), #e9e2ef; }
   .tangmoBanner { align-items: stretch; flex-direction: column; gap: .65rem; }
 }
 .tangmoOrder #reserve { scroll-margin-top: 6rem; }
+.transferDetails { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; }
+.transferDetails input { font-size: 1.25rem; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.transferDetails .btn { margin-top: .65rem; min-height: 44px; }
+.transferDetails small { display: block; }

@@ -82,6 +82,9 @@ export default async function Page({ params }: Props) {
       href = base + "/games/" + encodeURIComponent(g.slug)
     const tangmo = g.slug === "tangmo-tangmo-tangmo"
     if (path.length === 3 && tangmo) {
+      const number = process.env.TRANSFER_ACCOUNT_NUMBER?.trim()
+      const holder = process.env.TRANSFER_ACCOUNT_HOLDER?.trim()
+      const transferAccount = number && holder ? { number, holder } : undefined
       const edition = editions[g.slug]
       return (
         <section className="wrap inside">
@@ -101,7 +104,7 @@ export default async function Page({ params }: Props) {
               <p>{thai ? "ชำระภายในวันที่ 13 ธ.ค. 2569 ตามเวลาไทย จัดส่งฟรี ตั้งแต่วันที่ 14 ธ.ค. คิดค่าจัดส่ง 30 บาทต่อคำสั่งซื้อ ไม่ว่าจะสั่งกี่กล่อง" : "Shipping is free for payments made through December 13, Bangkok time. From December 14, shipping is ฿30 per order, regardless of how many copies you buy."}</p>
               {open ? <>
                 <p>{thai ? "จองเกมรอบถัดไปสำหรับจัดส่ง กรอกที่อยู่และแนบสลิปชำระเงิน" : "Reserve copies for delivery from the next batch. Enter your shipping address and attach your payment slip."}</p>
-                <div id="reserve"><Reservations lang={lang} slug={g.slug} tibm priceThb={g.priceThb} /></div>
+                <div id="reserve"><Reservations lang={lang} slug={g.slug} tibm priceThb={g.priceThb} transferAccount={transferAccount} /></div>
               </> : (
                 <div className="panel">
                   <p>{thai ? "ขณะนี้ยังไม่รับจอง" : "Pre-orders are currently closed."}</p>
